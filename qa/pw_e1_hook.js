@@ -1,0 +1,1 @@
+(function(){window.__ce=[];var oe=console.error;console.error=function(){window.__ce.push([].slice.call(arguments));return oe.apply(console,arguments)};window.addEventListener("error",function(e){window.__ce.push([String(e.message)])});return true})()

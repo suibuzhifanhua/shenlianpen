@@ -1,0 +1,1 @@
+(function(){var s=window.XGame.save;s.flags.expose={val:100,pending:true};s.inv.l_zhuxi=2;s.inv.m_juqi=1;window.XGameBasinUI.openCheck();var d=document.getElementById("expose-destroy");return JSON.stringify({destroyText:d?d.textContent:null,modalVisible:document.getElementById("expose-modal").style.display})})()

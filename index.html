@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>深炼盆</title>
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/art.css">
+</head>
+<body>
+  <!-- v1.11 美术v4：灵气氛围粒子（纯 CSS，z=-1 垫全内容之下，颜色随 --realm 主题；reduced-motion 关闭） -->
+  <div id="spirit-qi" aria-hidden="true">
+    <i style="--x:4%;--d:12s;--dl:0s;--s:5px;--o:.45"></i>
+    <i style="--x:11%;--d:15s;--dl:3.2s;--s:3px;--o:.3"></i>
+    <i style="--x:18%;--d:10s;--dl:1.4s;--s:4px;--o:.5"></i>
+    <i style="--x:25%;--d:14s;--dl:5.8s;--s:3px;--o:.35"></i>
+    <i style="--x:31%;--d:9s;--dl:2.6s;--s:6px;--o:.4"></i>
+    <i style="--x:38%;--d:16s;--dl:0.8s;--s:4px;--o:.5"></i>
+    <i style="--x:44%;--d:11s;--dl:4.4s;--s:3px;--o:.3"></i>
+    <i style="--x:52%;--d:13s;--dl:1.9s;--s:5px;--o:.45"></i>
+    <i style="--x:58%;--d:9.5s;--dl:6.1s;--s:4px;--o:.35"></i>
+    <i style="--x:65%;--d:15.5s;--dl:0.4s;--s:3px;--o:.3"></i>
+    <i style="--x:71%;--d:10.5s;--dl:3.8s;--s:6px;--o:.4"></i>
+    <i style="--x:78%;--d:12.5s;--dl:5.2s;--s:4px;--o:.5"></i>
+    <i style="--x:84%;--d:9s;--dl:2.2s;--s:3px;--o:.3"></i>
+    <i style="--x:90%;--d:14.5s;--dl:6.8s;--s:5px;--o:.45"></i>
+    <i style="--x:96%;--d:11.5s;--dl:1.1s;--s:4px;--o:.4"></i>
+    <i style="--x:8%;--d:13.5s;--dl:7.4s;--s:3px;--o:.28"></i>
+    <i style="--x:22%;--d:10s;--dl:6.5s;--s:5px;--o:.4"></i>
+    <i style="--x:35%;--d:15s;--dl:2.9s;--s:4px;--o:.32"></i>
+    <i style="--x:49%;--d:11s;--dl:5.5s;--s:3px;--o:.45"></i>
+    <i style="--x:62%;--d:13s;--dl:7.8s;--s:5px;--o:.3"></i>
+    <i style="--x:74%;--d:10s;--dl:0.6s;--s:3px;--o:.38"></i>
+    <i style="--x:87%;--d:14s;--dl:4s;--s:4px;--o:.35"></i>
+    <i style="--x:48%;--d:12s;--dl:8.2s;--s:3px;--o:.28"></i>
+    <i style="--x:15%;--d:16s;--dl:4.9s;--s:4px;--o:.33"></i>
+  </div>
+  <header id="topbar" class="topbar"></header>
+  <nav id="tabs" class="tabs"></nav>
+  <main id="panels" class="panels"></main>
+
+  <div id="toast"></div>
+
+  <!-- 脚本顺序固定（契约 §2 依赖铁律）：data → core → systems → ui → boot -->
+  <script src="data/tables.js"></script>
+  <script src="core/core.js"></script>
+  <!-- B1：深炼盆 + 坊市；B2：修炼；B3：炼丹；B4：装备 + 战斗；v1.2：宗门 -->
+  <script src="systems/reborn.js"></script> <!-- 转世（v1.7 批次F；basin/cultivate/alchemy 引用其 API，须先于它们） -->
+  <script src="systems/grotto.js"></script> <!-- 洞天福地（v1.8 批次H；combat 破关调其 API，basin/cultivate/alchemy/market 读其乘区，须先于它们） -->
+  <script src="systems/beast.js"></script> <!-- v1.13 灵兽（cultivate/basin/combat 顶部 require 其 API，须先于它们；无 onSettle，G.__sim 门控 → sim 零漂移） -->
+  <script src="systems/body.js"></script> <!-- v1.14 炼体（combat 顶部 require 其 API，须先于 combat；无 onSettle，纯玩家动作 → sim 零漂移） -->
+  <script src="systems/fortune.js"></script> <!-- v1.14 签缘（cultivate/basin 顶部 require 其 API，须先于它们；无 onSettle，G.__sim 门控 → sim 零漂移） -->
+  <script src="systems/sect.js"></script> <!-- 宗门须先于 market/cultivate/alchemy/combat（它们引用其 API） -->
+  <script src="systems/retreat.js"></script> <!-- v1.17 闭关冲刺（cultivate/basin 顶部 require 其 API，须先于它们；无 onSettle，G.__sim 门控 → sim 零漂移） -->
+  <script src="systems/heritage.js"></script> <!-- v1.17 道场·轮回遗泽（cultivate/basin/alchemy 顶部 require 其 API，须先于它们；无 onSettle，G.__sim 门控 → sim 零漂移；rebirth 保留 flags.heritage=跨世） -->
+  <script src="systems/basin.js"></script>
+  <script src="systems/market.js"></script>
+  <script src="systems/equipment.js"></script> <!-- v1.35：上移（cultivate.ratePerSec 直调 Equip.cultMult 副词条·修为；equipment 仅依赖 core，早载安全） -->
+  <script src="systems/cultivate.js"></script>
+  <script src="systems/alchemy.js"></script>
+  <script src="systems/combat.js"></script>
+  <script src="systems/field.js"></script> <!-- v1.3 灵田（auto 引用其 API，须先于 auto） -->
+  <script src="systems/codex.js"></script> <!-- v1.7 图鉴（订阅 pill:done/combat:stage/realm:up/field:harvested） -->
+  <script src="systems/tutorial.js"></script> <!-- v1.9 新手引导（状态机；订阅 basin:settled/realm:up，onSettle 轮询） -->
+  <script src="systems/daily.js"></script> <!-- v1.11 每日礼（只依赖 core，无 onSettle；sim 不领 → 零漂移） -->
+  <script src="systems/invasion.js"></script> <!-- v1.12 心魔夜访（只依赖 core 无 onSettle；core.offlineSettle 离线≥6h 回归调 maybeTrigger；G.__sim 显式门控 → sim 零漂移） -->
+  <script src="systems/sound.js"></script> <!-- v1.9 音频（WebAudio 合成 SFX+生成式 BGM；只订阅事件无 onSettle） -->
+  <script src="systems/log.js"></script> <!-- v1.19 日志（纯订阅既有事件四类记录；G.__sim 门控 → sim 零漂移；无 onSettle） -->
+  <script src="systems/wuxing.js"></script> <!-- v1.24 五行分身（只依赖 core 无 onSettle；settle/upgrade 首行 G.__sim 门控 → sim 零漂移） -->
+  <script src="systems/dufa.js"></script> <!-- v1.31 斗法牌局（只依赖 core+cultivate 无 onSettle；全玩家动作入口 + G.__sim 门控 → sim 零漂移） -->
+  <!-- 托管必须最后注册：onSettle 每趟最后跑 -->
+  <script src="systems/auto.js"></script>
+  <script src="ui/topbar.js"></script>
+  <script src="ui/chrome.js"></script> <!-- v1.25 游戏内标题栏+关闭二选一+任务栏状态桥（依赖 core/topbar；Node 安全，sim 不加载） -->
+  <script src="ui/tabs.js"></script>
+  <script src="ui/icons.js"></script>
+  <script src="ui/basin.js"></script>
+  <script src="ui/market.js"></script>
+  <script src="ui/cultivate.js"></script>
+  <script src="ui/alchemy.js"></script>
+  <script src="ui/combat.js"></script>
+  <script src="ui/equipment.js"></script> <!-- v1.21 装备页（#equipment-body 第 7 tab，自战斗页迁出；激活时 1Hz 重绘） -->
+  <script src="ui/body.js"></script> <!-- v1.22 炼体页（#body-body 第 8 tab，自战斗页迁出；激活时 1Hz 重绘+超脱光爆） -->
+  <script src="ui/reborn.js"></script> <!-- v1.22 轮回页（#reborn-body 第 10 tab，自战斗页迁出；转世+道心天赋+道场，激活时 1Hz 重绘） -->
+  <script src="ui/wuxing.js"></script> <!-- v1.24 分身页（#wuxing-body 第 13 tab，五行分身 5 卡，激活时 1Hz 重绘） -->
+  <script src="ui/sect.js"></script>
+  <script src="ui/field.js"></script>
+  <script src="ui/flow.js"></script>
+  <script src="ui/codex.js"></script>
+  <script src="ui/auto.js"></script>
+  <script src="ui/settings.js"></script>
+  <script src="ui/tutorial.js"></script>
+  <script src="ui/invasion.js"></script> <!-- v1.12 心魔夜访弹窗（#inv-modal，z-index 98 暗夜主题） -->
+  <script src="ui/beast.js"></script> <!-- v1.13 灵兽页（#beast-body 第 9 tab，事件驱动渲染保灵体动画） -->
+  <script src="ui/log.js"></script> <!-- v1.19 日志页（#log-body 第 16 tab，v1.33 起恒末位；激活时 1Hz 重绘+清空） -->
+  <script src="ui/inventory.js"></script>
+  <script src="ui/dufa.js"></script> <!-- v1.31 斗法页（#dufa-body 第 4 tab，v1.33 按解锁序前移；道场/战斗/结算三子视图，事件驱动） -->
+  <script>
+    XGame.boot();
+    XGameTopbar.render();
+    XGameChrome.render(); // v1.25 首绘游戏内标题栏（tick 1Hz 续；浏览器无 pywebview 时桥 no-op）
+    XGameTabs.init();
+    XGameBasinUI.render();
+    XGameMarketUI.render();
+    XGameCultivateUI.render();
+    XGameAlchemyUI.render();
+    XGameCombatUI.render();
+    XGameBeastUI.render();
+    XGameTutorialUI.render();
+    XGameDufaUI.render();
+  </script>
+</body>
+</html>

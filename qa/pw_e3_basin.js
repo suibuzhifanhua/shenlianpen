@@ -1,0 +1,1 @@
+(function(){var s=window.XGame.save;if(!s.flags)s.flags={};s.flags.expose={val:40,pending:false};window.XGameBasinUI.render();var wb=document.getElementById("basin-wash");return JSON.stringify({washText:wb?wb.textContent:null,washDisabled:wb?wb.disabled:null})})()

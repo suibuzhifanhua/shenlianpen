@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>深炼盆·状态</title>
+  <link rel="stylesheet" href="mini.css">
+</head>
+<body>
+  <!-- v1.25 任务栏状态小窗口：纯展示，不跑游戏逻辑（避免双实例抢同一份 localStorage 存档）。
+       Python 端每 ~3s 只读推送 window.__setSt(lines)；整卡 -webkit-app-region:drag 可拖拽。 -->
+  <div id="card" class="drag">
+    <div class="head">
+      <span class="brand">深炼盆 · 进度</span>
+      <span class="head-btns">
+        <button class="open" id="open-main" title="切换主窗口（显示/隐藏）" aria-label="切换主窗口">主窗</button>
+        <button class="x" id="x" title="隐藏小窗口" aria-label="隐藏">×</button>
+      </span>
+    </div>
+    <div id="lines">
+      <div class="row"><span class="k">状态</span><span class="v">连接中…</span></div>
+    </div>
+    <div class="foot">游戏后台运行中 · 离线照常结算</div>
+  </div>
+  <script src="mini.js"></script>
+</body>
+</html>

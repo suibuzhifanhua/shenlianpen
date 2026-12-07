@@ -1,0 +1,66 @@
+/* v1.25 任务栏状态小窗口（米金主题，与主窗口一体感）；
+   v1.26-fix 缩小 440×260→400×250 + 修 footer 溢出；
+   v1.27 再收紧 400×250→340×234（用户"留白很多"）；
+   v1.29 中间填充：数据行渲染真实进度条，纯文本行渲染点状引导线(.lead)填满空隙。
+   v1.30 显示鲁棒化（用户报"内容显示不全"：高 DPI/缩放下值列贴边裁切、footer 掉出窗口）：
+   根因=html/body/card 写死 340×234 CSS 像素——窗口 CSS 视口小于该值时（高 DPI 物理像素窗口）
+   右下被裁；值列 .v 旧版 flex-shrink:1 会被进度条挤压后裁字。
+   修法=自适应填充 + 值列永不收缩：
+   ① html/body/card 改 width/height:100% 贴合实际视口（任何 DPI 下卡片=窗口，footer 永不掉出）；
+   ② .v 改 flex:0 0 auto（永不收缩、永不裁切）；
+   ③ 中轴 .bar/.lead 改 flex:1 1 0 + min-width:10px（压缩视口时它先收缩，保底 10px 细条）；
+   ④ 行改 flex:1 1 0 均分 #lines 高度（替代 space-between，视口变矮时均匀压缩不重叠）。
+   窗口名义尺寸仍 340×234（launch.py），布局对其上下浮动自适应。 */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: transparent;
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+.drag { -webkit-app-region: drag; }
+#card {
+  width: 100%; height: 100%;
+  background: linear-gradient(180deg, #fdfaf1, #f6efdd);
+  border: 1px solid #b8860b; border-radius: 10px;
+  box-shadow: 0 6px 22px rgba(80, 60, 20, 0.28);
+  padding: 8px 14px;
+  display: flex; flex-direction: column;
+  color: #2c2620;
+  overflow: hidden;
+}
+.head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+.brand { color: #b8860b; font-weight: 700; font-size: 15px; letter-spacing: 1px; }
+/* v1.30-fix：head 右侧按钮组（「主窗」+「×」）；.open 点击调 show_main 打开/置前主窗口 */
+.head-btns { display: flex; align-items: center; gap: 4px; }
+.open {
+  -webkit-app-region: no-drag;
+  border: 1px solid rgba(184, 134, 11, 0.5); background: transparent; color: #8a7f6f;
+  font-size: 12px; line-height: 1; padding: 3px 7px; border-radius: 4px; cursor: pointer;
+  font-family: inherit; letter-spacing: 1px;
+}
+.open:hover { color: #b8860b; border-color: #b8860b; background: rgba(184, 134, 11, 0.12); }
+.x {
+  -webkit-app-region: no-drag;
+  border: none; background: transparent; color: #8a7f6f;
+  font-size: 16px; cursor: pointer; line-height: 1; padding: 2px 5px; border-radius: 4px;
+}
+.x:hover { color: #c0392b; background: rgba(192, 57, 43, 0.12); }
+/* v1.30：flex:1 1 0 + min-height:0 吸收垂直压缩，8 行均分可用高度（不重叠） */
+#lines { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+/* v1.30：行均分 #lines；align-items:center 让文本/条/点在矮视口下垂直居中；
+   字号 clamp(10px,6vh,14px)=234 视口恰好 14px（视觉不变），高 DPI 压缩视口(187/156)自动缩字防行内重叠 */
+.row { flex: 1 1 0; min-height: 0; display: flex; align-items: center; font-size: clamp(10px, 6vh, 14px); line-height: 1.35; gap: 10px; }
+.row .k { color: #8a7f6f; white-space: nowrap; flex: 0 0 auto; }
+/* v1.30 值列永不裁切：flex:0 0 auto 不收缩、不溢出（去掉旧版 shrink+ellipsis——那正是被进度条挤压裁字的根因） */
+.row .v { color: #2c2620; font-weight: 600; white-space: nowrap; flex: 0 0 auto; }
+/* v1.30：进度条先收缩（flex:1 1 0），保底 min-width 10px 细条不消失 */
+.row .bar { flex: 1 1 0; min-width: 10px; height: 9px; margin: 0 2px; align-self: center; background: rgba(184, 134, 11, 0.14); border-radius: 5px; overflow: hidden; }
+.row .bar-fill { display: block; height: 100%; background: linear-gradient(90deg, #d4af37, #b8860b); border-radius: 5px; }
+/* v1.29 点状引导线（目录页样式）与进度条共用同一中轴；v1.30 同 bar 改为可收缩 + 保底 10px */
+.row .lead { flex: 1 1 0; min-width: 10px; align-self: center; height: 0; margin: 0 2px; border-bottom: 2px dotted rgba(184, 134, 11, 0.45); }
+/* v1.30：footer 固定高度永不掉出窗口（#lines 先压缩） */
+.foot {
+  flex: 0 0 auto;
+  margin-top: 4px; font-size: 11px; color: #8a7f6f;
+  border-top: 1px dashed #e5ded2; padding-top: 4px;
+}

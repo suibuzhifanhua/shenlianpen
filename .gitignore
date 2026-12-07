@@ -1,0 +1,16 @@
+# 环境与构建产物
+.venv/
+build/
+dist/
+__pycache__/
+*.pyc
+.playwright-cli/
+
+# QA 截图（本地证据，不入仓库）
+qa/*.png
+
+# 根目录临时文件
+auc-ui*.png
+u1.yaml
+u3.yaml
+*.genie
