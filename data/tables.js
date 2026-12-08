@@ -513,9 +513,15 @@
         { lv: 14, slots: 4, speed: 0.25, tier: "p", cost: { waste_juqi: 400000, money: 60000000, p_juqi: 120 } },
         { lv: 15, slots: 4, speed: 0.22, tier: "p", cost: { waste_juqi: 1000000, money: 150000000, p_juqi: 240 } },
         // v1.19 T3 扩上限：lv16-18 终局吞吐线（速度 -0.03/级，残丹/灵石/聚气丹 递增，避免盆很快开满）
-        { lv: 16, slots: 4, speed: 0.19, tier: "p", cost: { waste_juqi: 2500000, money: 375000000, p_juqi: 480 } },
-        { lv: 17, slots: 4, speed: 0.16, tier: "p", cost: { waste_juqi: 6000000, money: 900000000, p_juqi: 960 } },
-        { lv: 18, slots: 4, speed: 0.13, tier: "p", cost: { waste_juqi: 15000000, money: 2200000000, p_juqi: 1920 } }
+        // v1.55 耐玩性批②压平（四档 sim 实测收敛）：原 cost（3.75亿/9亿/22亿）静态估算误判「940d+ 不可达」，
+        // 实测基线 90d 里终局收入正反馈（售卖锯齿 D23 点火：224M→748M→3.4B）使盆 D31 升满 → 悬崖系误判；
+        // 但压平有「点火线」：成本须在 D23 点火前付不起（贪心模型 D21 钱 ~276M）——
+        //   200M 档实测 D21 即升级吞金 → 坠入 3-5M 平台死锁带（D90 仍卡 Lv16，日净 ~30 万，Lv17/18 永不可达）；
+        //   20/50/90M + 残丹 300/500/700 万档实测 D23 残丹扫货吞金 107M → 同样死锁（日净 ~9 万）。
+        //   300M 档升级推迟到点火后（D24/D27/D31 与基线同日），总开销 25 亿（-28%）且钱轨迹全期高于基线 ✓
+        { lv: 16, slots: 4, speed: 0.19, tier: "p", cost: { waste_juqi: 2500000, money: 300000000, p_juqi: 480 } },
+        { lv: 17, slots: 4, speed: 0.16, tier: "p", cost: { waste_juqi: 6000000, money: 700000000, p_juqi: 960 } },
+        { lv: 18, slots: 4, speed: 0.13, tier: "p", cost: { waste_juqi: 15000000, money: 1500000000, p_juqi: 1920 } }
       ]
     },
 

@@ -1,6 +1,6 @@
 # 深炼盆 · 闭关放置
 
-修仙题材放置游戏（当前 **v1.54**）。残丹入盆、深炼不辍：修炼渡劫、炼丹炼体、破关斩妖、斗法牌局，
+修仙题材放置游戏（当前 **v1.55**）。残丹入盆、深炼不辍：修炼渡劫、炼丹炼体、破关斩妖、斗法牌局，
 一路从炼气修到仙天，再转世轮回开新世。纯前端 + pywebview 桌面端，双击 exe 即玩，离线自动结算。
 
 ## 怎么玩
@@ -130,7 +130,7 @@ powershell -Command "Stop-Process -Name ShenLianPen -ErrorAction SilentlyContinu
 | 层 | 命令 | 说明 |
 |---|---|---|
 | L0 | `node --check <每个改动 js>` | 语法 |
-| L1 | `node qa/smoke.js` | 360 段 3229 断言；尾部 `SMOKE OK` 且无 FAIL 段 |
+| L1 | `node qa/smoke.js` | 363 段 3461 断言；尾部 `SMOKE OK` 且无 FAIL 段 |
 | L2 | `node core/sim.js --days 30 --profile greedy` | 输出与基线快照 diff 必须为空（数值批必跑） |
 | L3 | `.venv/Scripts/python qa/check_res.py` | 资源完整性 58/59/50/16 |
 | L4 | `build.py` | 打包（先 Stop-Process） |

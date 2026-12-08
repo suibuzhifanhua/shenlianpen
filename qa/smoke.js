@@ -7299,6 +7299,34 @@ function tV154a() {
   assert.deepStrictEqual(xt.ratePer, [4000, 4400, 4800, 5200, 5700, 6200, 6800, 7200, 7500, 7600], "V154a 仙天 ratePer 不动");
 }
 O5_SEG.push({ name: "V154a", fn: tV154a });
+// ===== V154b（v1.55 耐玩性批②：盆 lv16-18 成本压平断言） =====
+function tV154b() {
+  var lv = T.basin.lv;
+  assert.strictEqual(lv.length, 18, "V154b 盆 18 级上限不动");
+  var top = [lv[15], lv[16], lv[17]];
+  assert.deepStrictEqual(top[0].cost, { waste_juqi: 2500000, money: 300000000, p_juqi: 480 }, "V154b lv16 cost 压平值");
+  assert.deepStrictEqual(top[1].cost, { waste_juqi: 6000000, money: 700000000, p_juqi: 960 }, "V154b lv17 cost 压平值");
+  assert.deepStrictEqual(top[2].cost, { waste_juqi: 15000000, money: 1500000000, p_juqi: 1920 }, "V154b lv18 cost 压平值");
+  // 点火线门禁（v1.55 sim 实测：lv16 cost 低于 300M → D21 点火前升级吞金 → 经济死锁带，Lv17/18 永不可达）
+  top.forEach(function (r) { assert(r.cost.money >= 300000000, "V154b 点火线 money≥3亿 lv=" + r.lv); });
+  // 料键恰 {waste_juqi, money, p_juqi}（v1.19 T3 原键集，v1.55 只压 money 轴）
+  top.forEach(function (r) {
+    assert.deepStrictEqual(Object.keys(r.cost).sort(), ["money", "p_juqi", "waste_juqi"], "V154b cost 键集 lv=" + r.lv);
+  });
+  // 严格递增（灵石/残丹/极品聚气丹三轴）+ 压平方向（均低于 v1.19 原值 3.75亿/9亿/22亿）+ p_juqi 坊市可购（buy>0）
+  assert(top[0].cost.money < top[1].cost.money && top[1].cost.money < top[2].cost.money, "V154b 灵石递增");
+  assert(top[0].cost.waste_juqi < top[1].cost.waste_juqi && top[1].cost.waste_juqi < top[2].cost.waste_juqi, "V154b 残丹递增");
+  assert(top[0].cost.p_juqi < top[1].cost.p_juqi && top[1].cost.p_juqi < top[2].cost.p_juqi, "V154b 极品聚气丹递增");
+  assert(top[0].cost.money < 375000000 && top[1].cost.money < 900000000 && top[2].cost.money < 2200000000, "V154b 低于 v1.19 原值（压平方向）");
+  assert(T.items.p_juqi.buy > 0, "V154b p_juqi 坊市可购 buy>0");
+  // 结构锚点不动：槽位 4 / 速度 0.19/0.16/0.13 / tier p
+  assert.strictEqual(top[0].slots, 4, "V154b lv16 槽位 4");
+  assert.strictEqual(top[0].speed, 0.19, "V154b lv16 速度不动");
+  assert.strictEqual(top[1].speed, 0.16, "V154b lv17 速度不动");
+  assert.strictEqual(top[2].speed, 0.13, "V154b lv18 速度不动");
+  assert.strictEqual(top[2].tier, "p", "V154b lv18 tier p 不动");
+}
+O5_SEG.push({ name: "V154b", fn: tV154b });
 // ===== O5-C 分段运行器（首败不中断：逐段 try/catch，尾部汇总；FAIL 则 exit 1） =====
 var O5_RESULTS = [];
 for (var O5_i = 0; O5_i < O5_SEG.length; O5_i++) {
@@ -7314,6 +7342,6 @@ O5_FAILS.forEach(function (r) {
   if (r.err && r.err.stack) console.log(String(r.err.stack).split("\n").slice(0, 3).join("\n"));
 });
 if (O5_FAILS.length) process.exit(1);
-console.log("SMOKE OK (B3+B4+AUTO+B5+B6+B7+B8+B9+V18+V19+V111+V112+V113+V114+V115+V116+V117+V118+V119+V120+V121+V122+V123+V124+V125+V126+V127+V128+V129+V130+V131+V132+V133+V134+V135+V135B+V136+V137+V138+V139+V140+V141+V142+V143+V144+V151a+V152a+H1+V154a): items=" + keys.length + " recipes=" + T.recipes.length +
+console.log("SMOKE OK (B3+B4+AUTO+B5+B6+B7+B8+B9+V18+V19+V111+V112+V113+V114+V115+V116+V117+V118+V119+V120+V121+V122+V123+V124+V125+V126+V127+V128+V129+V130+V131+V132+V133+V134+V135+V135B+V136+V137+V138+V139+V140+V141+V142+V143+V144+V151a+V152a+H1+V154a+V154b): items=" + keys.length + " recipes=" + T.recipes.length +
   " stages=" + T.stages.length + " realms=" + T.realm.length);
 
