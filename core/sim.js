@@ -241,8 +241,8 @@ var MILESTONES = [
   { id: "yuanying", name: "元婴", targetDay: 14, rank: 3 },
   { id: "huashen", name: "化神", targetDay: 30, rank: 4 },
   { id: "feisheng", name: "飞升", targetDay: 15, rank: 5 }, // v1.4 终局线（仅报告，门禁仍只看筑基/金丹）
-  { id: "xianzun", name: "仙尊", targetDay: 20, rank: 6 }, // v1.5 仙界篇（仅报告）
-  { id: "xiantian", name: "仙天", targetDay: 36, rank: 7 }, // v1.19 终局延线（仅报告，门禁仍只看筑基/金丹）
+  { id: "xianzun", name: "仙尊", targetDay: 14, rank: 6 }, // v1.5 仙界篇（仅报告；v1.54 梯度批后 ~D12 不变，目标日上修）
+  { id: "xiantian", name: "仙天", targetDay: 24, rank: 7 }, // v1.19 终局延线（仅报告，门禁仍只看筑基/金丹；v1.54 压缩后 ~D23）
   { id: "conquer", name: "通关 7-5", targetDay: 22 } // 终关=表末关（v1.5 起 7-5；flags.conquered），同飞升线报告
 ];
 var firstDay = {};

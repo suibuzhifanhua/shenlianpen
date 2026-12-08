@@ -3,7 +3,7 @@
 // 用法：node qa/pw_v153_check.js（exe 需在运行中）
 "use strict";
 var PW = require("C:/Users/A1/.workbuddy/binaries/node/workspace/node_modules/playwright-core");
-var OUT = "qa/shot_v153_dom.png";
+var OUT = "qa/shot_v154_dom.png";
 
 (async function () {
   var browser = await PW.chromium.launch({

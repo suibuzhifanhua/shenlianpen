@@ -7277,6 +7277,28 @@ function tH1() {
   assert(m1 === null || m3 !== m1, "H1-N4 跨块不复用旧引用");
 }
 O5_SEG.push({ name: "H1", fn: tH1 });
+// ===== V154a（v1.54 耐玩性批：后期梯度压缩值断言） =====
+function tV154a() {
+  var xz = null, xt = null;
+  T.realm.forEach(function (r) { if (r.id === "xianzun") xz = r; if (r.id === "xiantian") xt = r; });
+  assert(xz && xt, "V154a 仙尊/仙天境界存在");
+  // 新值（仙尊 ×0.55 / 仙天 ×0.45，v1.54 耐玩性批）
+  assert.deepStrictEqual(xz.cultPer, [214500000, 280500000, 363000000, 462000000, 577500000, 709500000, 866250000, 1031250000, 1237500000], "V154a 仙尊 cultPer 新梯度（×0.55）");
+  assert.deepStrictEqual(xt.cultPer, [1350000000, 1890000000, 2565000000, 3375000000, 4320000000, 5265000000, 6075000000, 6750000000, 7560000000], "V154a 仙天 cultPer 新梯度");
+  // 梯度严格递增 + 跨界衔接（仙尊末层 < 仙天首层）
+  [xz.cultPer, xt.cultPer].forEach(function (arr, ai) {
+    for (var i = 0; i < arr.length - 1; i++) assert(arr[i] < arr[i + 1], "V154a 梯度递增 realm=" + ai + " i=" + i);
+  });
+  assert(xz.cultPer[8] < xt.cultPer[0], "V154a 仙尊末层 < 仙天首层");
+  // 锚点防误动：ratePer/power/trib/enterPill 全不动（35 关锚点恒定）
+  assert.strictEqual(xz.power, 800000, "V154a 仙尊 power 800000 锚点不动");
+  assert.strictEqual(xz.trib, 12, "V154a 仙尊天劫 12 波不动");
+  assert.strictEqual(xt.power, 3000000, "V154a 仙天 power 3000000 锚点不动");
+  assert.strictEqual(xt.trib, 14, "V154a 仙天天劫 14 波不动");
+  assert.deepStrictEqual(xz.ratePer, [1800, 1950, 2100, 2250, 2450, 2650, 2850, 3000, 3150, 3300], "V154a 仙尊 ratePer 不动");
+  assert.deepStrictEqual(xt.ratePer, [4000, 4400, 4800, 5200, 5700, 6200, 6800, 7200, 7500, 7600], "V154a 仙天 ratePer 不动");
+}
+O5_SEG.push({ name: "V154a", fn: tV154a });
 // ===== O5-C 分段运行器（首败不中断：逐段 try/catch，尾部汇总；FAIL 则 exit 1） =====
 var O5_RESULTS = [];
 for (var O5_i = 0; O5_i < O5_SEG.length; O5_i++) {
@@ -7292,6 +7314,6 @@ O5_FAILS.forEach(function (r) {
   if (r.err && r.err.stack) console.log(String(r.err.stack).split("\n").slice(0, 3).join("\n"));
 });
 if (O5_FAILS.length) process.exit(1);
-console.log("SMOKE OK (B3+B4+AUTO+B5+B6+B7+B8+B9+V18+V19+V111+V112+V113+V114+V115+V116+V117+V118+V119+V120+V121+V122+V123+V124+V125+V126+V127+V128+V129+V130+V131+V132+V133+V134+V135+V135B+V136+V137+V138+V139+V140+V141+V142+V143+V144+V151a+V152a+H1): items=" + keys.length + " recipes=" + T.recipes.length +
+console.log("SMOKE OK (B3+B4+AUTO+B5+B6+B7+B8+B9+V18+V19+V111+V112+V113+V114+V115+V116+V117+V118+V119+V120+V121+V122+V123+V124+V125+V126+V127+V128+V129+V130+V131+V132+V133+V134+V135+V135B+V136+V137+V138+V139+V140+V141+V142+V143+V144+V151a+V152a+H1+V154a): items=" + keys.length + " recipes=" + T.recipes.length +
   " stages=" + T.stages.length + " realms=" + T.realm.length);
 
