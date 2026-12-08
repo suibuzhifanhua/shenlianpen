@@ -7234,6 +7234,49 @@ function t152a() {
   assert(fv.rounds >= 1 && fv.rounds <= 3, "V152a fight().rounds ∈ [1,3]");
 }
 O5_SEG.push({ name: "V152a", fn: t152a });
+// ===== H1（v1.53 卫生批） =====
+function tH1() {
+  // N1 表键存在性：systems/ui 内所有 `T().<path> || 默认值` 表外 fallback 的键必须真实存在且为有限数值——
+  // 防未来改表删键时静默落裸默认（数值分叉，sim 零漂移门禁抓不到）。只断存在+类型，不断具体值（值可调）。
+  var KEY_PATHS = [
+    "dufa.entry.quick", "dufa.entry.full", "dufa.hpBase", "dufa.hpPerMeta",
+    "dufa.deckMax", "dufa.salt", "dufa.handMax", "dufa.handSize", "dufa.energy",
+    "dufa.upDmgScale", "dufa.upBlockScale", "dufa.weekly.target",
+    "dufa.scale.atkR", "dufa.scale.atkL", "dufa.scale.hpR", "dufa.scale.hpL",
+    "dufa.relics.xianglu.v", "dufa.cultRate", "dufa.moneyBack", "dufa.pvp.xp",
+    "dufa.meta.maxLvl", "dufa.meta.xpBase", "dufa.meta.moneyPerMeta",
+    "dufa.tower.bossEvery", "dufa.tower.bossMult", "dufa.tower.hpGrowth", "dufa.tower.atkGrowth",
+    "dufa.tower.salt", "dufa.tower.xpPerFloor",
+    "consts.hunt.moneyRate",
+    "consts.body.dmgPerLv", "consts.body.takenFloor", "consts.body.takenPerLv",
+    "consts.body.cost.moneyPerLv", "consts.body.cost.wastePerLv", "consts.body.maxLv",
+    "consts.beast.maxLv", "consts.beast.base", "consts.beast.step",
+    "consts.beast.feed.wastePerLv", "consts.beast.feed.moneyPerLv", "consts.beast.dufaHpPerLv",
+    "consts.tribClicks",
+    "consts.expose.destroy.count",
+    "consts.alchemy.lvPer", "consts.alchemy.furnacePer", "consts.alchemy.cap" // N1 本批新入表
+  ];
+  KEY_PATHS.forEach(function (p) {
+    var o = T, seg = p.split(".");
+    for (var i = 0; i < seg.length; i++) {
+      assert(o && typeof o === "object" && seg[i] in o, "H1-N1 表键存在: " + seg.slice(0, i + 1).join("."));
+      o = o[seg[i]];
+    }
+    assert(typeof o === "number" && isFinite(o), "H1-N1 表键有限数值: " + p);
+  });
+  // N3 离线钩子：core 不再反向 require invasion；钩子 API 存在（invasion 模块加载即自注册，smoke 顶部已 require 全系统）
+  assert(typeof G.registerOfflineHook === "function", "H1-N3 G.registerOfflineHook 已导出");
+  // N4 moodInfo 块级记忆化：同块重复调用返回同一引用（缓存命中），跨块不串；price 结果确定
+  var Mk = require("../systems/market.js");
+  var tA = G.now() + T.mood.periodMs * 2 + Math.floor(T.mood.durMs / 2);
+  var m1 = Mk.moodInfo(tA), m2 = Mk.moodInfo(tA);
+  assert((m1 === null && m2 === null) || m1 === m2, "H1-N4 同块 moodInfo 同一引用（记忆化）");
+  var p1 = Mk.price("waste_juqi", tA), p2 = Mk.price("waste_juqi", tA);
+  assert.strictEqual(p1.buy, p2.buy, "H1-N4 记忆化后买价确定");
+  var m3 = Mk.moodInfo(tA + T.mood.periodMs); // 下一块：不得复用上一块的对象引用（同 null 合法）
+  assert(m1 === null || m3 !== m1, "H1-N4 跨块不复用旧引用");
+}
+O5_SEG.push({ name: "H1", fn: tH1 });
 // ===== O5-C 分段运行器（首败不中断：逐段 try/catch，尾部汇总；FAIL 则 exit 1） =====
 var O5_RESULTS = [];
 for (var O5_i = 0; O5_i < O5_SEG.length; O5_i++) {
@@ -7249,6 +7292,6 @@ O5_FAILS.forEach(function (r) {
   if (r.err && r.err.stack) console.log(String(r.err.stack).split("\n").slice(0, 3).join("\n"));
 });
 if (O5_FAILS.length) process.exit(1);
-console.log("SMOKE OK (B3+B4+AUTO+B5+B6+B7+B8+B9+V18+V19+V111+V112+V113+V114+V115+V116+V117+V118+V119+V120+V121+V122+V123+V124+V125+V126+V127+V128+V129+V130+V131+V132+V133+V134+V135+V135B+V136+V137+V138+V139+V140+V141+V142+V143+V144+V151a+V152a): items=" + keys.length + " recipes=" + T.recipes.length +
+console.log("SMOKE OK (B3+B4+AUTO+B5+B6+B7+B8+B9+V18+V19+V111+V112+V113+V114+V115+V116+V117+V118+V119+V120+V121+V122+V123+V124+V125+V126+V127+V128+V129+V130+V131+V132+V133+V134+V135+V135B+V136+V137+V138+V139+V140+V141+V142+V143+V144+V151a+V152a+H1): items=" + keys.length + " recipes=" + T.recipes.length +
   " stages=" + T.stages.length + " realms=" + T.realm.length);
 

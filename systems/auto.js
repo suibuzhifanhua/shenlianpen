@@ -1036,13 +1036,13 @@
     FIGHT_MS: FIGHT_MS, WASTE_CAP: WASTE_CAP, RESERVE: RESERVE, // 默认常量（UI 显示缺省值用）
     state: state, setOn: setOn, set: set,
     canUse: canUse, needText: needText, // v1.9 批次L：分级开放查询（UI 锁定态展示）
-    pickRecipe: pickRecipe, protectedItems: protectedItems, demandCaps: demandCaps,
+    demandCaps: demandCaps, // v1.53 H1-N3：pickRecipe/protectedItems 无外部调用方，死导出已删（函数本体保留，内部 421/947 行在用）
     // v1.32 参数面板：表 + 读写（setParam 带 clamp）
     PARAMS: PARAMS, setParam: setParam, reserve: reserve, wasteCap: wasteCap, fightEvery: fightEvery,
     // v1.35 策略拨盘：表 + 读写（setPolicy 校验选项）+ 有效值/状态助手（UI 面板同源）
     POLICIES: POLICIES, policy: policy, setPolicy: setPolicy,
     effReserve: effReserve, effWasteCap: effWasteCap, effFightEvery: effFightEvery,
-    isStuck: isStuck, isFullLayer: isFullLayer, skipExpansion: skipExpansion,
+    isStuck: isStuck, skipExpansion: skipExpansion, // v1.53 H1-N3：isFullLayer 无外部调用方，死导出已删（内部 564/926 行在用）
     onSettle: onSettle
   };
   G.reg("auto", api);

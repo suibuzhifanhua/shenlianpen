@@ -23,6 +23,7 @@
       // G.__sim 门控：sim 不累计不触发（零漂移，基线保持纯随机）；flags.alchPity={n} 惰性槽（SAVE_VERSION 恒 4，零 migrator）。
       alchPity: { threshold: 5 },
       tribClicks: 9,                     // 每波天劫 9 次点击窗口
+      alchemy: { lvPer: 0.03, furnacePer: 0.05, cap: 0.95 }, // 炼丹成功率：丹师 +3%/级、炉 +5%/阶、cap 95%（v1.53 H1-N1：自 alchemy.js 硬编码入表，值不变）
       rootFive: { cultMult: 0.5, basinBonus: 1.25 }, // 五行灵根：修为×0.5 / 深炼产出+25%
       spiritUnit: { l: 1, m: 100, h: 10000, p: 1000000 }, // 灵石档位换算（存下品整数）
       shopUnlock: { realm: "qi", layer: 6 },          // 丹铺解锁：炼气 6

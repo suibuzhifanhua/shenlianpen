@@ -45,9 +45,10 @@
     if (!s) return 0;
     r = typeof r === "string" ? recipeOf(r) : r;
     if (!r) return 0;
-    var v = r.rate + 0.03 * (s.alchemy.lv - 1) + 0.05 * (s.alchemy.furnace - 1) + Reborn.alchemyRateBonus() + Grotto.alchemyAdd() + Heritage.alchemyRateBonus(); // 洞天露泉 +3%（v1.8，cap 前）；道场·丹心悟道 +3%/级（v1.17，cap 前）
+    var ac = ((T() && T().consts) || {}).alchemy || { lvPer: 0.03, furnacePer: 0.05, cap: 0.95 }; // v1.53 H1-N1：三系数入表（consts.alchemy，值与旧代码常数一致 → 零漂移）
+    var v = r.rate + ac.lvPer * (s.alchemy.lv - 1) + ac.furnacePer * (s.alchemy.furnace - 1) + Reborn.alchemyRateBonus() + Grotto.alchemyAdd() + Heritage.alchemyRateBonus(); // 洞天露泉 +3%（v1.8，cap 前）；道场·丹心悟道 +3%/级（v1.17，cap 前）
     if (Sect.rank() >= 3) v += T().sect.deliver.furnaceBonus; // 亲传专属炉（丹房专属炉）
-    return Math.min(0.95, v);
+    return Math.min(ac.cap, v);
   }
 
   function job() {

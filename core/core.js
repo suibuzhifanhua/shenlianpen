@@ -92,6 +92,11 @@
   // ---------- 版本迁移（纯函数追加，见契约 §3.3） ----------
   var MIGRATORS = {};
   function registerMigrator(fromVersion, fn) { MIGRATORS[fromVersion] = fn; }
+  // ---------- 离线结算钩子（v1.53 H1-N3：消除 core 对 systems/invasion.js 的反向 require 隐性环） ----------
+  // 系统模块（invasion）加载时经 G.registerOfflineHook 自注册；core 离线结算处遍历调用，
+  // 钩子返回 held 额（>0 即被叼走，core 汇总后从灵石扣除）；门控（最小离线时长/G.__sim）在钩子内自治。
+  var OFFLINE_HOOKS = [];
+  function registerOfflineHook(fn) { OFFLINE_HOOKS.push(fn); }
   function migrate(s) {
     var target = (T() && T().SAVE_VERSION) || 1;
     while (s.v < target) {
@@ -466,14 +471,15 @@
     // 心魔夜访（v1.12）：仅离线回归 el≥minOffline 触发；held=离线灵石净收入（不入钱袋，待 invasion.resolve 二选一裁定）
     // sim 零漂移：sim.js 显式 G.__sim=true（sim 有 12h 段 ≥6h 门限，必须显式门控）→ maybeTrigger 恒 0
     var invHeld = 0;
-    var Inv = null;
-    try {
-      Inv = (typeof window !== "undefined") ? window.XGameInvasion : require("../systems/invasion.js");
-    } catch (e) { Inv = null; }
-    if (Inv && el >= Inv.minOfflineMs()) {
-      invHeld = Inv.maybeTrigger((S.money || 0) - moneyBefore);
-      if (invHeld > 0) S.money -= invHeld;
+    for (var oh = 0; oh < OFFLINE_HOOKS.length; oh++) {
+      try {
+        var hr = OFFLINE_HOOKS[oh](el, (S.money || 0) - moneyBefore);
+        if (typeof hr === "number" && hr > 0) invHeld += hr;
+      } catch (e) {
+        if (typeof console !== "undefined") console.error("offline hook error:", e);
+      }
     }
+    if (invHeld > 0) S.money -= invHeld;
     // v1.19 T2：离线 80% 效率回扣（净收入含夜访扣减后；结构免疫重复领取；G.__sim 门控）
     offlineDeduction(el, report, moneyBefore);
     S.t = now;
@@ -593,7 +599,7 @@
     unlocked: unlocked, unlockInfo: unlockInfo,
     SLOT_COUNT: SLOT_COUNT, activeSlot: activeSlot, slots: slots, switchSlot: switchSlot, newSave: newSave,
     offlineSettle: offlineSettle, settleStep: settleStep,
-    sign: sign, verify: verify, migrate: migrate, registerMigrator: registerMigrator,
+    sign: sign, verify: verify, migrate: migrate, registerOfflineHook: registerOfflineHook,
     exportSave: exportSave, importSave: importSave, verifyImport: verifyImport,
     _defaultSave: defaultSave, // 测试/sim 注入用
     _setSaveForTest: function (s) { S = s; },

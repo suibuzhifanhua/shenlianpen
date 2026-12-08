@@ -100,5 +100,11 @@
 
   var api = { state: state, minOfflineMs: minOfflineMs, maybeTrigger: maybeTrigger, resolve: resolve };
   G.reg("invasion", api);
+  // v1.53 H1-N3：core 不再反向 require 本模块（消隐性环）；改在模块加载时向 core 注册离线结算钩子。
+  // 钩子语义与原 core 调用点逐字等价：el≥minOfflineMs 才触发，返回 held 额（maybeTrigger 内含 G.__sim 门控 → sim 零漂移）。
+  G.registerOfflineHook(function (el, netIncome) {
+    if (el < minOfflineMs()) return 0;
+    return maybeTrigger(netIncome) || 0;
+  });
   return api;
 });

@@ -36,6 +36,10 @@
   //   r0 有无(<chance) / r1 类型(A 残丹|B 某档) / r2 选档(B)或占位(A) / r3 倍率 / r4 块内起点。
   // 起点落在 blockStart + [0, period-dur)（dur 内必然结束），t 在 [start, start+dur) 外返回 null。
   var MOOD_SALT = 1000003; // 与炼丹 roll（+7）/拍卖 phase 体系错开的独立盐值
+  // v1.53 H1-N4：按 6h 块（blockNo）记忆化——price() 每 tick ~98 次调用（49 物×买卖列 + auto 卖出循环），
+  //   每次新建 rngStream 闭包 + 掷 5 次；moodInfo 是 (seed, s.t, blockNo) 的纯函数 → 同一块首次掷骰后缓存
+  //   （含 null 结果），纯 memoization 不改算法、掷骰固定序 5 次照旧 → sim 零漂移。
+  var _mCache = null;
   function moodInfo(t) {
     if (t == null) t = G.now();
     var s = G.save;
@@ -44,25 +48,31 @@
     var rel = t - (s.t || 0);
     if (rel < 0) return null; // 创档前无事件
     var blockNo = Math.floor(rel / mc.periodMs);
+    var ck = s.seed + ":" + (s.t || 0) + ":" + blockNo;
+    if (_mCache && _mCache.k === ck) return _mCache.v;
     var rng = G.rngStream(s.seed + MOOD_SALT + blockNo);
-    if (rng() >= mc.chance) return null;
-    var typeA = rng() < 0.5;
-    var rPick = rng();
-    var rMult = rng();
-    var rStart = rng();
-    var start = (s.t || 0) + blockNo * mc.periodMs + Math.floor(rStart * (mc.periodMs - mc.durMs));
-    if (t < start || t >= start + mc.durMs) return null;
-    var info = { start: start, until: start + mc.durMs };
-    if (typeA) {
-      info.kind = "waste";
-      info.mult = mc.waste.mults[Math.floor(rMult * mc.waste.mults.length) % mc.waste.mults.length];
-    } else {
-      info.kind = "tier";
-      var tiers = mc.tier.tiers;
-      info.tier = tiers[Math.floor(rPick * tiers.length) % tiers.length];
-      info.mult = mc.tier.mults[Math.floor(rMult * mc.tier.mults.length) % mc.tier.mults.length];
+    var v = null;
+    if (rng() < mc.chance) { // r0 有无
+      var typeA = rng() < 0.5; // r1 类型
+      var rPick = rng(); // r2 选档(B)或占位(A)
+      var rMult = rng(); // r3 倍率
+      var rStart = rng(); // r4 块内起点
+      var start = (s.t || 0) + blockNo * mc.periodMs + Math.floor(rStart * (mc.periodMs - mc.durMs));
+      if (t >= start && t < start + mc.durMs) {
+        v = { start: start, until: start + mc.durMs };
+        if (typeA) {
+          v.kind = "waste";
+          v.mult = mc.waste.mults[Math.floor(rMult * mc.waste.mults.length) % mc.waste.mults.length];
+        } else {
+          v.kind = "tier";
+          var tiers = mc.tier.tiers;
+          v.tier = tiers[Math.floor(rPick * tiers.length) % tiers.length];
+          v.mult = mc.tier.mults[Math.floor(rMult * mc.tier.mults.length) % mc.tier.mults.length];
+        }
+      }
     }
-    return info;
+    _mCache = { k: ck, v: v };
+    return v;
   }
 
   // 该物品买价事件倍率（无事件/不相关 = 1）
